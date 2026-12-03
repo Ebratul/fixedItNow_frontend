@@ -8,7 +8,7 @@ import { ServicesMenu } from "./services-menu";
 import { UserMenu } from "./user-menu";
 
 const linkClasses =
-  "inline-flex min-h-11 items-center rounded-control px-3 text-sm font-semibold text-ink-muted transition-colors hover:bg-brand-50 hover:text-brand-800";
+  "relative inline-flex min-h-11 items-center rounded-control px-3.5 text-[0.9375rem] font-semibold text-ink-muted transition-colors hover:text-brand-700";
 
 /**
  * Active-link styling needs the current pathname, which is unknown when
@@ -30,8 +30,8 @@ function StaticNav() {
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-canvas/95 shadow-card backdrop-blur supports-[backdrop-filter]:bg-canvas/80">
-      <div className="container-page flex h-16 items-center justify-between gap-4">
+    <header className="sticky top-0 z-40 border-b border-line/70 bg-canvas/95 shadow-[0_1px_0_rgb(14_26_51/0.03),0_8px_24px_-16px_rgb(14_26_51/0.18)] backdrop-blur supports-[backdrop-filter]:bg-canvas/85">
+      <div className="container-page flex h-[4.5rem] items-center justify-between gap-4">
         <Logo />
 
         <Suspense fallback={<StaticNav />}>
@@ -44,7 +44,7 @@ export function SiteHeader() {
                   key={link.href}
                   href={link.href}
                   className={linkClasses}
-                  activeClassName="bg-brand-50 text-brand-800"
+                  activeClassName="text-brand-700 after:absolute after:inset-x-3.5 after:-bottom-px after:h-0.5 after:rounded-full after:bg-accent-500"
                 >
                   {link.label}
                 </NavLink>

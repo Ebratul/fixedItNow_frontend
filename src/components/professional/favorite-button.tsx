@@ -15,11 +15,14 @@ export function FavoriteButton({
   workerId,
   workerName,
   showLabel = false,
+  appearance = "button",
   className,
 }: {
   workerId: string;
   workerName: string;
   showLabel?: boolean;
+  /** "button": bordered control (default). "inline": a quiet text action, e.g. under a listing card's main button. */
+  appearance?: "button" | "inline";
   className?: string;
 }) {
   const { data: session, isPending } = authClient.useSession();
@@ -67,14 +70,19 @@ export function FavoriteButton({
         title={label}
         disabled={busy || unavailable || (!!session && favorites.status !== "ready")}
         className={cn(
-          "inline-flex min-h-11 items-center justify-center gap-2 rounded-control border text-sm font-semibold transition-colors disabled:opacity-60",
-          showLabel ? "px-4" : "min-w-11",
-          saved
-            ? "border-danger/30 bg-danger-soft text-danger"
-            : "border-line-strong bg-canvas text-ink-muted hover:border-brand-300 hover:text-ink",
+          "inline-flex min-h-11 items-center justify-center gap-2 text-sm font-semibold transition-colors disabled:opacity-60",
+          appearance === "inline"
+            ? cn("rounded-control px-3", saved ? "text-danger" : "text-ink-muted hover:text-brand-700")
+            : cn(
+                "rounded-control border",
+                showLabel ? "px-4" : "min-w-11",
+                saved
+                  ? "border-danger/30 bg-danger-soft text-danger"
+                  : "border-line-strong bg-canvas text-ink-muted hover:border-brand-300 hover:text-ink",
+              ),
         )}
       >
-        <Heart className={cn("size-5", saved && "fill-current")} aria-hidden />
+        <Heart className={cn(appearance === "inline" ? "size-4" : "size-5", saved && "fill-current")} aria-hidden />
         {showLabel && <span>{saved ? "Saved" : "Save"}</span>}
       </button>
       <span role="status" className={cn("text-xs text-danger", !error && "sr-only")}>

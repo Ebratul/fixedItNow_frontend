@@ -41,10 +41,11 @@ function CategoriesFallback() {
 function FeaturedFallback() {
   return (
     <section aria-busy="true" aria-label="Loading professionals" className="section-y">
-      <div className="container-page grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Skeleton className="h-64" />
-        <Skeleton className="hidden h-64 sm:block" />
-        <Skeleton className="hidden h-64 lg:block" />
+      <div className="container-page grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <Skeleton className="h-[30rem]" />
+        <Skeleton className="hidden h-[30rem] sm:block" />
+        <Skeleton className="hidden h-[30rem] lg:block" />
+        <Skeleton className="hidden h-[30rem] lg:block" />
       </div>
     </section>
   );

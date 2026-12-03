@@ -1,18 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Search } from "lucide-react";
+import { MapPin, Search } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { Button } from "@/components/ui/button";
-import { FieldError } from "@/components/ui/field";
-import { SearchInput } from "@/components/ui/search-input";
-import { SelectInput } from "@/components/ui/select-input";
 import { DIVISIONS, isDivision } from "@/lib/locations";
 
 /**
- * Hero search. It navigates to /workers with `q` and `location` query params.
- * That page is the integration boundary for the future search API; today it
- * explains that professional listings are not live yet.
+ * Hero search: "what do you need" + division + Search. It navigates to /workers with `q` (and `location`); the
+ * results page turns recognised words in `q` (service, area, budget, experience; English, Banglish or Bangla) into
+ * filters, so "mirpur e ac servicing" lands on AC Repair in Dhaka. Without JavaScript it is a plain GET form.
  */
 export function SearchForm() {
   const router = useRouter();
@@ -25,7 +21,7 @@ export function SearchForm() {
     const location = String(data.get("location") ?? "");
 
     if (!q && !location) {
-      setError("Enter a service or choose a location to search.");
+      setError("Tell us what you need, or choose a location.");
       return;
     }
     setError(undefined);
@@ -38,38 +34,59 @@ export function SearchForm() {
 
   return (
     <form
+      action="/workers"
+      method="get"
       onSubmit={onSubmit}
       noValidate
       role="search"
       aria-label="Find a service professional"
-      className="rounded-panel border border-line bg-canvas p-3 shadow-pop sm:p-4"
+      className="rounded-[1.75rem] bg-white p-2 text-ink shadow-pop ring-1 ring-white/20"
     >
-      <div className="grid gap-3 md:grid-cols-[1.4fr_1fr_auto] md:items-end">
-        <SearchInput
-          id="hero-service"
-          name="q"
-          label="What service do you need?"
-          placeholder="e.g. AC servicing, electrician"
-          autoComplete="off"
-          maxLength={80}
-          onChange={() => error && setError(undefined)}
-        />
-        <SelectInput
-          id="hero-location"
-          name="location"
-          label="Location"
-          placeholder="All of Bangladesh"
-          options={DIVISIONS}
-          onChange={() => error && setError(undefined)}
-        />
-        <Button type="submit" size="lg" variant="accent" className="w-full md:w-auto">
+      <div className="grid gap-2 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] md:items-center">
+        <label className="flex min-h-14 items-center gap-3 rounded-[1.25rem] px-4 focus-within:bg-surface md:border-r md:border-line md:rounded-r-none">
+          <Search className="size-5 shrink-0 text-brand-600" aria-hidden />
+          <span className="sr-only">What service do you need?</span>
+          <input
+            id="hero-service"
+            name="q"
+            type="search"
+            placeholder="What do you need?"
+            autoComplete="off"
+            maxLength={80}
+            aria-describedby={error ? "hero-search-error" : undefined}
+            onChange={() => error && setError(undefined)}
+            className="w-full bg-transparent text-base font-medium text-ink outline-none placeholder:font-normal placeholder:text-ink-subtle"
+          />
+        </label>
+        <label className="flex min-h-14 items-center gap-3 rounded-[1.25rem] px-4 focus-within:bg-surface">
+          <MapPin className="size-5 shrink-0 text-brand-600" aria-hidden />
+          <span className="sr-only">Location</span>
+          <select
+            id="hero-location"
+            name="location"
+            defaultValue=""
+            onChange={() => error && setError(undefined)}
+            className="w-full cursor-pointer appearance-none bg-transparent text-base font-medium text-ink outline-none"
+          >
+            <option value="">All Bangladesh</option>
+            {DIVISIONS.map((d) => (
+              <option key={d} value={d}>
+                {d}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          type="submit"
+          className="inline-flex min-h-14 items-center justify-center gap-2 rounded-[1.25rem] bg-accent-500 px-7 text-base font-extrabold text-brand-950 shadow-glow transition-colors hover:bg-accent-400"
+        >
           <Search className="size-5" aria-hidden />
           Search
-        </Button>
+        </button>
       </div>
-      <div aria-live="polite" className="empty:hidden">
-        {error && <div className="mt-3"><FieldError>{error}</FieldError></div>}
-      </div>
+      <p id="hero-search-error" role="alert" className="px-4 pt-1 pb-1 text-sm font-semibold text-danger empty:hidden">
+        {error}
+      </p>
     </form>
   );
 }

@@ -42,10 +42,12 @@ export function UserMenu() {
   if (!session) {
     return (
       <div className="hidden items-center gap-2 sm:flex">
-        <LinkButton href={AUTH_LINKS.login.href} variant="ghost">
+        <LinkButton href={AUTH_LINKS.login.href} variant="ghost" className="px-4 text-sm font-extrabold tracking-[0.12em] text-brand-900 uppercase hover:bg-brand-50">
           {AUTH_LINKS.login.label}
         </LinkButton>
-        <LinkButton href={AUTH_LINKS.signup.href}>{AUTH_LINKS.signup.label}</LinkButton>
+        <LinkButton href={AUTH_LINKS.signup.href} variant="accent" className="rounded-full px-6 text-xs font-extrabold tracking-[0.12em] uppercase">
+          {AUTH_LINKS.signup.label}
+        </LinkButton>
       </div>
     );
   }

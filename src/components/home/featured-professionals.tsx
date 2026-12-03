@@ -2,14 +2,14 @@ import { UserSearch } from "lucide-react";
 import { LinkButton } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { ProfessionalCard } from "@/components/professional/professional-card";
+import { ListingCard } from "@/components/professional/listing-card";
 import { searchWorkers } from "@/lib/discovery";
 
 /** Newest published professionals, straight from the directory API. */
 export async function FeaturedProfessionals() {
   let workers: Awaited<ReturnType<typeof searchWorkers>>["workers"] = [];
   try {
-    workers = (await searchWorkers({ sort: "newest", page: 1 }, 3)).workers;
+    workers = (await searchWorkers({ sort: "newest", page: 1 }, 4)).workers;
   } catch {
     workers = [];
   }
@@ -32,10 +32,10 @@ export async function FeaturedProfessionals() {
         />
         <div className="mt-10">
           {workers.length > 0 ? (
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {workers.map((pro) => (
                 <li key={pro.id}>
-                  <ProfessionalCard pro={pro} />
+                  <ListingCard pro={pro} />
                 </li>
               ))}
             </ul>

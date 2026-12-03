@@ -3,8 +3,8 @@ import { Loader2 } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-export type ButtonVariant = "primary" | "accent" | "secondary" | "ghost" | "light";
-export type ButtonSize = "sm" | "md" | "lg";
+export type ButtonVariant = "primary" | "accent" | "secondary" | "ghost" | "light" | "soft" | "outline-light";
+export type ButtonSize = "sm" | "md" | "lg" | "xl";
 
 const base =
   "inline-flex items-center justify-center gap-2 rounded-control font-semibold whitespace-nowrap transition-[color,background-color,border-color,box-shadow] duration-150 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50";
@@ -12,20 +12,27 @@ const base =
 const variants: Record<ButtonVariant, string> = {
   primary:
     "bg-brand-700 text-white shadow-card hover:bg-brand-800 hover:shadow-lift active:bg-brand-900",
+  /** The main call to action: orange with navy text (6.6:1 contrast). */
   accent:
-    "bg-accent-700 text-white shadow-card hover:bg-accent-800 hover:shadow-lift active:bg-accent-900",
+    "bg-accent-500 text-brand-950 shadow-glow hover:bg-accent-400 active:bg-accent-500",
   secondary:
     "border border-line-strong bg-canvas text-ink hover:border-brand-300 hover:bg-brand-50",
   ghost: "text-ink-muted hover:bg-surface-strong hover:text-ink",
   /** White button for dark or strongly coloured backgrounds. */
   light:
-    "bg-white text-brand-900 shadow-lift hover:bg-accent-50 active:bg-accent-100",
+    "bg-white text-brand-900 shadow-lift hover:bg-brand-50 active:bg-brand-100",
+  /** Quiet tinted button for actions inside cards. */
+  soft: "bg-brand-50 text-brand-700 hover:bg-brand-100 active:bg-brand-200",
+  /** Outlined button for dark backgrounds such as the hero. */
+  "outline-light":
+    "border border-white/40 bg-white/5 text-white backdrop-blur hover:border-white/70 hover:bg-white/10",
 };
 
 const sizes: Record<ButtonSize, string> = {
   sm: "min-h-9 px-3 text-sm",
   md: "min-h-11 px-4 text-sm",
   lg: "min-h-12 px-6 text-base",
+  xl: "min-h-14 px-7 text-base",
 };
 
 export function buttonClasses(

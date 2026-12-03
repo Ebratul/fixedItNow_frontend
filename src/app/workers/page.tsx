@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { PageHeader } from "@/components/layout/page-header";
+import { Sparkles } from "lucide-react";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WorkerDirectory } from "@/components/workers/worker-directory";
 import { parseDirectoryParams } from "@/lib/search-params";
@@ -15,20 +16,20 @@ export const metadata: Metadata = {
 export default function WorkersPage({ searchParams }: PageProps<"/workers">) {
   return (
     <>
-      <PageHeader
-        crumbs={[{ label: "Home", href: "/" }, { label: "Find professionals" }]}
-        title="Find professionals"
-        description="Search by service, location, price, and experience. Every listed profile was reviewed and published by the professional."
-      />
-      <section className="section-y" aria-label="Directory">
-        <div className="container-page">
-          <p className="mb-6 text-sm text-ink-muted">
-            Prefer to describe the job in your own words?{" "}
-            <Link href="/assistant" className="font-semibold text-brand-700 underline">
-              Ask the AI assistant
-            </Link>
-            .
-          </p>
+      <div className="border-b border-line bg-canvas">
+        <div className="container-wide flex flex-wrap items-center justify-between gap-3 py-3.5">
+          <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Find professionals" }]} />
+          <Link
+            href="/assistant"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:underline"
+          >
+            <Sparkles className="size-4 text-accent-600" aria-hidden />
+            Describe your job to the AI assistant
+          </Link>
+        </div>
+      </div>
+      <section className="bg-surface py-6 md:py-8" aria-label="Directory">
+        <div className="container-wide">
           <Suspense fallback={<Fallback />}>
             <Directory searchParams={searchParams} />
           </Suspense>
@@ -40,17 +41,24 @@ export default function WorkersPage({ searchParams }: PageProps<"/workers">) {
 
 async function Directory({ searchParams }: Pick<PageProps<"/workers">, "searchParams">) {
   const { params, hadInvalid } = parseDirectoryParams(await searchParams);
-  return <WorkerDirectory basePath="/workers" params={params} hadInvalid={hadInvalid} />;
+  return <WorkerDirectory basePath="/workers" params={params} hadInvalid={hadInvalid} headingLevel={1} />;
 }
 
 function Fallback() {
   return (
-    <div aria-busy="true" aria-label="Loading professionals" className="space-y-6">
-      <Skeleton className="h-12" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 3 }, (_, i) => (
-          <Skeleton key={i} className="h-64" />
-        ))}
+    <div aria-busy="true" aria-label="Loading professionals" className="grid gap-6 lg:grid-cols-[17.5rem_minmax(0,1fr)] xl:gap-8">
+      <div className="hidden space-y-4 lg:block">
+        <Skeleton className="h-40" />
+        <Skeleton className="h-72" />
+        <Skeleton className="h-64" />
+      </div>
+      <div className="space-y-5">
+        <Skeleton className="h-24" />
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+          {Array.from({ length: 8 }, (_, i) => (
+            <Skeleton key={i} className="h-[30rem]" />
+          ))}
+        </div>
       </div>
     </div>
   );

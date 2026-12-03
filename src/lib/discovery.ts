@@ -23,10 +23,10 @@ export const getCategory = cache(async (slug: string) => {
   }
 });
 
-export async function searchWorkers(params: DirectoryParams, pageSize = DEFAULT_PAGE_SIZE) {
-  const qs = toQueryString({ ...params }, {}, { keepDefaults: true });
-  const sep = qs ? "&" : "";
-  return serverApi<WorkerSearchResult>(`/workers?${qs}${sep}pageSize=${pageSize}`);
+export async function searchWorkers(params: DirectoryParams, pageSize = params.pageSize ?? DEFAULT_PAGE_SIZE) {
+  // `exact` only steers the web page's interpretation of `q`; the API does not take it.
+  const qs = toQueryString({ ...params, pageSize, exact: undefined }, {}, { keepDefaults: true });
+  return serverApi<WorkerSearchResult>(`/workers?${qs}`);
 }
 
 /** Returns undefined when the profile is not publicly visible. */

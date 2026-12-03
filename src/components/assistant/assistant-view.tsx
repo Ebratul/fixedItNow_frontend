@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { RotateCcw, SearchX, Send, Sparkles, X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { AuthGate } from "@/components/account/auth-gate";
 import { ProfessionalCard } from "@/components/professional/professional-card";
 import { Alert } from "@/components/ui/alert";
@@ -11,28 +11,20 @@ import { Button, LinkButton } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TextArea } from "@/components/ui/text-area";
-import { api } from "@/lib/api";
 import {
   FIELD_KEYS,
   MATCH_TEXT,
   NOTE_TEXT,
-  REFRESH_MESSAGE,
   SUGGESTIONS,
-  assistantErrorMessage,
   directorySearchHref,
   intentChips,
   withoutField,
   type AssistantIntent,
   type AssistantResponse,
-  type ChatPayload,
   type IntentField,
 } from "@/lib/assistant";
 import { useApi } from "@/lib/use-api";
-
-type Turn =
-  | { id: number; role: "user"; text: string }
-  | { id: number; role: "assistant"; response: AssistantResponse }
-  | { id: number; role: "error"; text: string; retry: ChatPayload };
+import { useAssistantChat } from "@/lib/use-assistant-chat";
 
 export function AssistantView() {
   return <AuthGate>{() => <Gate />}</AuthGate>;
@@ -58,12 +50,8 @@ function Gate() {
 }
 
 function Chat() {
-  const [turns, setTurns] = useState<Turn[]>([]);
-  const [intent, setIntent] = useState<AssistantIntent>({});
-  const [sources, setSources] = useState<Record<string, "explicit" | "inferred" | "carried">>({});
+  const { turns, intent, sources, pending, send, refresh, reset, lastAssistantId } = useAssistantChat();
   const [text, setText] = useState("");
-  const [pending, setPending] = useState(false);
-  const nextId = useRef(1);
   const endRef = useRef<HTMLDivElement>(null);
   const categories = useApi<{ categories: { slug: string; name: string }[] }>("/categories");
   const categoryNames = useMemo(
@@ -78,30 +66,6 @@ function Chat() {
     endRef.current?.scrollIntoView?.({ block: "nearest" });
   }, [turns, pending]);
 
-  const send = useCallback(
-    async (payload: ChatPayload, echo?: string) => {
-      setPending(true);
-      setTurns((t) => [
-        ...t.filter((turn) => turn.role !== "error"),
-        ...(echo ? [{ id: nextId.current++, role: "user" as const, text: echo }] : []),
-      ]);
-      try {
-        const response = await api<AssistantResponse>("/ai/chat", { method: "POST", body: payload });
-        setIntent(response.intent);
-        setSources(response.intentSources);
-        setTurns((t) => [...t, { id: nextId.current++, role: "assistant", response }]);
-      } catch (error) {
-        setTurns((t) => [
-          ...t,
-          { id: nextId.current++, role: "error", text: assistantErrorMessage(error), retry: payload },
-        ]);
-      } finally {
-        setPending(false);
-      }
-    },
-    [],
-  );
-
   function submit(event: FormEvent) {
     event.preventDefault();
     const message = text.trim();
@@ -110,17 +74,7 @@ function Chat() {
     void send({ message, intent, locale: "auto" }, message);
   }
 
-  const refresh = (next: AssistantIntent, echo?: string) =>
-    send({ message: REFRESH_MESSAGE, intent: next, action: "search" }, echo);
-
-  function reset() {
-    setTurns([]);
-    setIntent({});
-    setSources({});
-  }
-
   const chips = intentChips(intent, sources, categoryNames);
-  const lastAssistantId = [...turns].reverse().find((t) => t.role === "assistant")?.id;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">

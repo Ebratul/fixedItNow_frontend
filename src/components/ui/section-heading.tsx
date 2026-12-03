@@ -28,11 +28,8 @@ export function SectionHeading({
     >
       <div className={cn("max-w-2xl", centered && "mx-auto")}>
         {eyebrow && (
-          <p className="eyebrow mb-3 text-accent-700">
-            <span
-              aria-hidden
-              className="h-0.5 w-6 rounded-full bg-accent-500"
-            />
+          <p className="eyebrow mb-4 rounded-full bg-accent-50 px-3.5 py-1.5 text-xs text-accent-700 ring-1 ring-accent-200/70">
+            <span aria-hidden className="size-1.5 rounded-full bg-accent-500" />
             {eyebrow}
           </p>
         )}

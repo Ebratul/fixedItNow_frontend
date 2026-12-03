@@ -67,8 +67,8 @@ async function Content({
             : "No professionals listed yet"}
         </p>
       </PageHeader>
-      <section className="section-y" aria-label="Professionals">
-        <div className="container-page">
+      <section className="bg-surface py-8 md:py-10" aria-label="Professionals">
+        <div className="container-wide">
           <WorkerDirectory
             basePath={`/services/${category.slug}`}
             params={query}

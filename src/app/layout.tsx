@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
-import { Noto_Sans_Bengali, Plus_Jakarta_Sans } from "next/font/google";
+import { Caveat, Noto_Sans_Bengali, Plus_Jakarta_Sans } from "next/font/google";
+import { ChatWidget } from "@/components/assistant/chat-widget";
 import { DemoBanner } from "@/components/layout/demo-banner";
 import { HideOnAdmin } from "@/components/layout/hide-on-admin";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -19,6 +20,14 @@ const jakarta = Plus_Jakarta_Sans({
 const bengali = Noto_Sans_Bengali({
   variable: "--font-bengali",
   subsets: ["bengali"],
+  display: "swap",
+  preload: false,
+});
+
+// Handwritten accent notes on marketing pages (decorative; not preloaded).
+const caveat = Caveat({
+  variable: "--font-caveat",
+  subsets: ["latin"],
   display: "swap",
   preload: false,
 });
@@ -42,12 +51,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#234173",
+  themeColor: "#1b3a8c",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${bengali.variable}`}>
+    <html lang="en" className={`${jakarta.variable} ${bengali.variable} ${caveat.variable}`}>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
@@ -65,6 +74,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <HideOnAdmin>
             <SiteFooter />
           </HideOnAdmin>
+        </Suspense>
+        {/* Floating assistant; it renders nothing in the admin panel or on /assistant. */}
+        <Suspense fallback={null}>
+          <ChatWidget />
         </Suspense>
       </body>
     </html>

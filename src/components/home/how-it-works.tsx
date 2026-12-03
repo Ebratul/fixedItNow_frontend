@@ -47,11 +47,10 @@ export function HowItWorks() {
               {/* Large step number, decorative */}
               <span
                 aria-hidden
-                className="absolute -top-3 right-3 text-7xl font-extrabold text-brand-100 transition-colors group-hover:text-accent-100"
-              >
-                0{index + 1}
-              </span>
-              <span className="relative flex size-12 items-center justify-center rounded-full bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-lift">
+                data-step={`0${index + 1}`}
+                className="absolute top-4 right-5 text-5xl leading-none font-extrabold text-brand-50 transition-colors group-hover:text-accent-100 before:content-[attr(data-step)]"
+              />
+              <span className="relative flex size-12 items-center justify-center rounded-control bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-lift transition-colors group-hover:from-accent-400 group-hover:to-accent-600 group-hover:text-brand-950">
                 <Icon className="size-6" aria-hidden />
               </span>
               <h3 className="relative mt-5 text-lg font-bold text-ink">{title}</h3>

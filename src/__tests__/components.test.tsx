@@ -6,6 +6,7 @@ vi.mock("@/lib/auth-client", () => ({
   authClient: { useSession: () => ({ data: null, isPending: false }) },
 }));
 
+import { ListingCard } from "@/components/professional/listing-card";
 import { ProfessionalCard } from "@/components/professional/professional-card";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -33,6 +34,34 @@ const base: WorkerCardData = {
   reviewCount: 0,
   publishedAt: "2026-10-24T00:00:00Z",
 };
+
+describe("ListingCard (directory grid)", () => {
+  it("shows the public projection as facts and links to the profile", () => {
+    render(<ListingCard pro={base} />);
+    expect(screen.getByRole("heading", { name: "Test Worker" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /View profile & book/ })).toHaveAttribute("href", "/workers/test-worker-1a2b3c4d");
+    expect(screen.getByText("Electrical Services, Plumbing +1 more")).toBeInTheDocument();
+    expect(screen.getByText("8 years of experience")).toBeInTheDocument();
+    expect(screen.getByText("Serves Dhaka, Sylhet")).toBeInTheDocument();
+    expect(screen.getByText("500 taka")).toBeInTheDocument();
+  });
+
+  it("never invents a rating, a price or a verification", () => {
+    const { rerender } = render(<ListingCard pro={base} />);
+    expect(screen.getByText("No reviews yet")).toBeInTheDocument();
+    expect(screen.getByText("Verified")).toBeInTheDocument();
+    rerender(<ListingCard pro={{ ...base, rating: 4.5, reviewCount: 12, startingPriceBdt: null, verification: "PENDING" as unknown as "VERIFIED" }} />);
+    expect(screen.getByText("4.5")).toBeInTheDocument();
+    expect(screen.getByText("(12 reviews)")).toBeInTheDocument();
+    expect(screen.getByText("Price on request")).toBeInTheDocument();
+    expect(screen.queryByText("Verified")).not.toBeInTheDocument();
+  });
+
+  it("offers Save, which sends a signed-out visitor to log in", () => {
+    render(<ListingCard pro={base} />);
+    expect(screen.getByRole("button", { name: "Save Test Worker to favorites" })).toBeInTheDocument();
+  });
+});
 
 describe("ProfessionalCard", () => {
   it("renders the public projection and links to the slug-based profile", () => {

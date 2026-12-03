@@ -30,8 +30,8 @@ export function ServicesMenu() {
         aria-controls="services-menu-panel"
         onClick={() => setOpen((value) => !value)}
         className={cn(
-          "inline-flex min-h-11 items-center gap-1 rounded-control px-3 text-sm font-semibold transition-colors hover:bg-surface-strong hover:text-ink",
-          active || open ? "text-brand-800" : "text-ink-muted",
+          "inline-flex min-h-11 items-center gap-1 rounded-control px-3.5 text-[0.9375rem] font-semibold transition-colors hover:text-brand-700",
+          active || open ? "text-brand-700" : "text-ink-muted",
         )}
       >
         Services

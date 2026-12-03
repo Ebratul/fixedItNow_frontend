@@ -2,45 +2,54 @@
 
 /*
  * FixedItNow design tokens.
- * Direction (docs/SRS.md §11.1): bright surfaces, deep navy for trust and
- * hierarchy, teal for positive/confirmed actions, restrained shadows.
- * Components must use these tokens (bg-brand-700, text-ink, rounded-card…)
- * instead of ad-hoc hex values.
+ * Direction: bright surfaces, a deep royal blue for trust and hierarchy, a warm
+ * orange for the primary call to action, teal kept for confirmed/positive
+ * states, and soft layered shadows. Components must use these tokens
+ * (bg-brand-700, text-ink, rounded-card…) instead of ad-hoc hex values.
+ * Contrast (checked): accent-500 background needs brand-950 text (6.6:1);
+ * accent-600 and darker are safe as text on white (≥ 4.5:1).
  */
 @theme {
-  /* Brand: deep navy */
-  --color-brand-50: #f1f5fb;
-  --color-brand-100: #e1eaf6;
-  --color-brand-200: #c3d3ec;
-  --color-brand-300: #94b0dc;
-  --color-brand-400: #5f86c6;
-  --color-brand-500: #3b66ad;
-  --color-brand-600: #2b5190;
-  --color-brand-700: #234173;
-  --color-brand-800: #1d3459;
-  --color-brand-900: #172a49;
-  --color-brand-950: #0d1b33;
+  /* Brand: royal blue */
+  --color-brand-50: #eff4ff;
+  --color-brand-100: #dce6fe;
+  --color-brand-200: #c2d4fd;
+  --color-brand-300: #96b4fa;
+  --color-brand-400: #6189f3;
+  --color-brand-500: #3a66e8;
+  --color-brand-600: #2457d6;
+  --color-brand-700: #1d45b0;
+  --color-brand-800: #1b3a8c;
+  --color-brand-900: #172f6c;
+  --color-brand-950: #0b1a45;
 
-  /* Accent: teal (positive actions, confirmed states) */
-  --color-accent-50: #effaf8;
-  --color-accent-100: #d3f3ee;
-  --color-accent-200: #a8e6dd;
-  --color-accent-300: #72d2c6;
-  --color-accent-400: #3db8ab;
-  --color-accent-500: #1f9d91;
-  --color-accent-600: #167f77;
-  --color-accent-700: #14665f;
-  --color-accent-800: #14514d;
-  --color-accent-900: #134441;
+  /* Accent: warm orange (primary calls to action, highlights) */
+  --color-accent-50: #fff6ec;
+  --color-accent-100: #ffead3;
+  --color-accent-200: #ffd3a6;
+  --color-accent-300: #ffb56b;
+  --color-accent-400: #ff9f43;
+  --color-accent-500: #f7841a;
+  --color-accent-600: #c2570a;
+  --color-accent-700: #a3480b;
+  --color-accent-800: #83390f;
+  --color-accent-900: #6b3010;
+
+  /* Positive: teal (verified, confirmed) */
+  --color-teal-50: #effaf8;
+  --color-teal-100: #d3f3ee;
+  --color-teal-500: #1f9d91;
+  --color-teal-600: #167f77;
+  --color-teal-700: #14665f;
 
   /* Surfaces and text */
   --color-canvas: #ffffff;
-  --color-surface: #f6f8fb;
-  --color-surface-strong: #eaeff6;
-  --color-line: #dde3ec;
-  --color-line-strong: #c5cedb;
-  --color-ink: #0f1c2e;
-  --color-ink-muted: #4a5a70;
+  --color-surface: #f5f7fb;
+  --color-surface-strong: #e9eef6;
+  --color-line: #e1e7f0;
+  --color-line-strong: #c9d3e1;
+  --color-ink: #0e1a33;
+  --color-ink-muted: #475569;
   --color-ink-subtle: #596880;
 
   /* Status */
@@ -54,6 +63,8 @@
   /* Typography (Bangla glyphs fall back to Noto Sans Bengali) */
   --font-sans: var(--font-jakarta), var(--font-bengali), ui-sans-serif, system-ui,
     sans-serif;
+  /* Handwritten accent notes (decorative only, never for content) */
+  --font-script: var(--font-caveat), "Segoe Print", cursive;
   --text-display: clamp(2.25rem, 1.55rem + 2.9vw, 3.75rem);
   --text-display--line-height: 1.08;
   --text-display--letter-spacing: -0.025em;
@@ -65,16 +76,17 @@
   --text-h2--letter-spacing: -0.015em;
 
   /* Radii: one scale for the whole product */
-  --radius-control: 0.625rem;
-  --radius-card: 0.875rem;
-  --radius-panel: 1.25rem;
+  --radius-control: 0.75rem;
+  --radius-card: 1rem;
+  --radius-panel: 1.5rem;
 
-  /* Shadows: soft and restrained */
-  --shadow-card: 0 1px 2px rgb(15 28 46 / 0.05), 0 1px 1px rgb(15 28 46 / 0.03);
-  --shadow-lift: 0 8px 24px -8px rgb(15 28 46 / 0.14),
-    0 2px 6px rgb(15 28 46 / 0.05);
-  --shadow-pop: 0 16px 40px -12px rgb(15 28 46 / 0.22),
-    0 4px 10px rgb(15 28 46 / 0.06);
+  /* Shadows: soft, layered, slightly blue-tinted */
+  --shadow-card: 0 1px 2px rgb(14 26 51 / 0.04), 0 2px 8px -2px rgb(14 26 51 / 0.06);
+  --shadow-lift: 0 14px 32px -14px rgb(23 47 108 / 0.28),
+    0 4px 10px -4px rgb(14 26 51 / 0.08);
+  --shadow-pop: 0 24px 56px -18px rgb(11 26 69 / 0.35),
+    0 6px 14px -6px rgb(14 26 51 / 0.1);
+  --shadow-glow: 0 12px 28px -10px rgb(247 132 26 / 0.55);
 
   /* Motion */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
@@ -116,6 +128,36 @@
   @media (min-width: 64rem) {
     padding-inline: 2rem;
   }
+}
+
+/* Wider container for dense listing pages (filters sidebar + 4-column grid). */
+@utility container-wide {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 90rem;
+  padding-inline: 1rem;
+  @media (min-width: 40rem) {
+    padding-inline: 1.5rem;
+  }
+  @media (min-width: 64rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* The deep blue hero background: layered radial glows over a royal gradient. */
+@utility bg-hero {
+  background-color: var(--color-brand-900);
+  background-image:
+    radial-gradient(60rem 36rem at 12% 18%, rgb(58 102 232 / 0.55), transparent 60%),
+    radial-gradient(40rem 30rem at 88% 85%, rgb(247 132 26 / 0.16), transparent 60%),
+    linear-gradient(135deg, var(--color-brand-800) 0%, var(--color-brand-900) 55%, var(--color-brand-950) 100%);
+}
+
+/* Handwritten decorative note. */
+@utility font-script {
+  font-family: var(--font-script);
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
 /* Brand gradient for emphasised words in headings. */
@@ -182,7 +224,7 @@
   }
 
   ::selection {
-    background: var(--color-accent-200);
+    background: var(--color-brand-200);
     color: var(--color-ink);
   }
 
@@ -208,4 +250,38 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/*
+ * Dual-handle range slider (PriceRange): two overlaid range inputs. The tracks are transparent and ignore the
+ * pointer; only the thumbs receive it, so each handle can be dragged.
+ */
+.range-thumb::-webkit-slider-thumb {
+  pointer-events: auto;
+  appearance: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 9999px;
+  background: var(--color-canvas);
+  border: 3px solid var(--color-accent-500);
+  box-shadow: var(--shadow-lift);
+  cursor: grab;
+}
+.range-thumb::-moz-range-thumb {
+  pointer-events: auto;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 9999px;
+  background: var(--color-canvas);
+  border: 3px solid var(--color-accent-500);
+  box-shadow: var(--shadow-lift);
+  cursor: grab;
+}
+.range-thumb:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+}
+.range-thumb::-webkit-slider-runnable-track,
+.range-thumb::-moz-range-track {
+  background: transparent;
 }
