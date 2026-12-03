@@ -11,7 +11,7 @@ const draft: WorkerDraft = {
   ],
   experienceYears: "8",
   bio: "Eight years of residential wiring and fan fitting.",
-  serviceAreas: ["Dhaka"],
+  serviceAreaCodes: ["dhaka", "dhaka/gazipur/kaliakair"],
 };
 
 describe("validateStep", () => {
@@ -36,7 +36,9 @@ describe("validateStep", () => {
     expect(validateStep(3, { ...draft, experienceYears: "-1", bio: "short" })).toMatchObject({ experienceYears: expect.any(String), bio: expect.any(String) });
   });
   it("step 4 needs an area", () => {
-    expect(validateStep(4, { ...draft, serviceAreas: [] }).serviceAreas).toBeDefined();
+    expect(validateStep(4, { ...draft, serviceAreaCodes: [] }).serviceAreaCodes).toBeDefined();
+    expect(validateStep(4, { ...draft, serviceAreaCodes: ["dhaka/nowhere"] })["serviceAreaCodes.0"]).toBeDefined();
+    expect(validateStep(4, draft)).toEqual({});
   });
 });
 

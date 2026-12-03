@@ -72,8 +72,19 @@ export function FilterForm({ id, action, className, children }: { id: string; ac
       onSubmit={onSubmit}
       onChange={(event) => {
         const target = event.target as unknown as HTMLInputElement | HTMLSelectElement;
+        const form = event.currentTarget;
+        // A new division clears the district and upazila; a new district clears the upazila (they belong to it).
+        const clear = (name: string) => {
+          const field = form.elements.namedItem(name);
+          if (field instanceof HTMLSelectElement) field.value = "";
+        };
+        if (target.name === "location") {
+          clear("district");
+          clear("upazila");
+        }
+        if (target.name === "district") clear("upazila");
         // Choices submit at once. Text, numbers and sliders submit on Enter, on blur or when a handle is released.
-        if (target.type === "radio" || target.type === "checkbox" || target.tagName === "SELECT") event.currentTarget.requestSubmit();
+        if (target.type === "radio" || target.type === "checkbox" || target.tagName === "SELECT") form.requestSubmit();
       }}
     >
       {children}

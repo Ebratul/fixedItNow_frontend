@@ -90,6 +90,8 @@ export type WorkerProfile = {
   experienceYears: number | null;
   languages: string[];
   serviceAreas: string[];
+  /** Searchable keys of the exact areas; the chosen areas are the keys without a leading "~". */
+  serviceAreaKeys?: string[];
   submittedAt: string | null;
   verificationStatus:
     | "NOT_SUBMITTED"

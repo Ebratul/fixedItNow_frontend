@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { ServerApiError, serverApi } from "./server-api";
 import type { CategorySummary } from "./category-types";
+import { areaCodeFor } from "./bd-locations";
 import { toQueryString, type DirectoryParams } from "./search-params";
 
 export type { CategorySummary, WorkerCardData, WorkerProfileData, WorkerSearchResult } from "./discovery-types";
@@ -24,9 +25,12 @@ export const getCategory = cache(async (slug: string) => {
 });
 
 export async function searchWorkers(params: DirectoryParams, pageSize = params.pageSize ?? DEFAULT_PAGE_SIZE) {
-  // `exact` only steers the web page's interpretation of `q`; the API does not take it.
-  const qs = toQueryString({ ...params, pageSize, exact: undefined }, {}, { keepDefaults: true });
-  return serverApi<WorkerSearchResult>(`/workers?${qs}`);
+  // `exact` only steers the web page's interpretation of `q`; the API does not take it. The place goes to the API as
+  // one exact area code ("dhaka/gazipur/kaliakair") next to the division.
+  const qs = toQueryString({ ...params, pageSize, exact: undefined, district: undefined, upazila: undefined }, {}, { keepDefaults: true });
+  const area = areaCodeFor(params.location, params.district, params.upazila);
+  const areaQs = area && area.includes("/") ? `&area=${encodeURIComponent(area)}` : "";
+  return serverApi<WorkerSearchResult>(`/workers?${qs}${areaQs}`);
 }
 
 /** Returns undefined when the profile is not publicly visible. */

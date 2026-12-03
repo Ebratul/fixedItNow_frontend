@@ -9,6 +9,10 @@ export type WorkerCardData = {
   primaryCategory: { slug: string; name: string } | null;
   categories: { slug: string; name: string }[];
   serviceAreas: string[];
+  /** The exact areas the professional chose (division, district or upazila / city thana). */
+  areas: { code: string; level: "division" | "district" | "upazila"; name: string; bn: string }[];
+  /** A labelled sample listing: show the "Sample profile" notice; it cannot be booked. */
+  isSample: boolean;
   experienceYears: number | null;
   startingPriceBdt: number | null;
   /** Always "VERIFIED" for listed workers: the API only returns approved profiles. */

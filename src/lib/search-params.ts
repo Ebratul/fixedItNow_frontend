@@ -1,3 +1,4 @@
+import { areaCodeFor, areaLabel } from "./bd-locations";
 import { DIVISIONS, isDivision, type Division } from "./locations";
 
 export const SORT_OPTIONS = [
@@ -21,6 +22,10 @@ export type DirectoryParams = {
   q?: string;
   category?: string;
   location?: Division;
+  /** District slug inside `location` ("gazipur"); see bd-locations.ts areaCodeFor. */
+  district?: string;
+  /** Upazila / city thana slug inside `district` ("kaliakair", "mirpur-model"). */
+  upazila?: string;
   minPrice?: number;
   maxPrice?: number;
   minExperience?: number;
@@ -34,6 +39,9 @@ export type DirectoryParams = {
 
 type Raw = Record<string, string | string[] | undefined>;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+
+const SLUG = /^[a-z0-9-]{1,40}$/;
+const slugOrUndefined = (v: string | undefined) => (v && SLUG.test(v) ? v : undefined);
 
 function intInRange(value: string | undefined, min: number, max: number): number | undefined {
   if (value === undefined || value.trim() === "") return undefined;
@@ -63,6 +71,8 @@ export function parseDirectoryParams(raw: Raw): { params: DirectoryParams; hadIn
     q: take(qRaw && qRaw.length <= 80 ? qRaw : undefined, qRaw),
     category: take(catRaw && /^[a-z0-9-]{1,50}$/.test(catRaw) ? catRaw : undefined, catRaw),
     location: take(isDivision(locRaw) ? locRaw : undefined, locRaw),
+    district: take(slugOrUndefined(first(raw.district)), first(raw.district)),
+    upazila: take(slugOrUndefined(first(raw.upazila)), first(raw.upazila)),
     minPrice: take(intInRange(first(raw.minPrice), 0, 1_000_000), first(raw.minPrice)),
     maxPrice: take(intInRange(first(raw.maxPrice), 50, 1_000_000), first(raw.maxPrice)),
     minExperience: take(intInRange(first(raw.minExperience), 0, 60), first(raw.minExperience)),
@@ -93,9 +103,12 @@ export function toQueryString(
 ): string {
   const merged: Record<string, string | number | boolean | undefined | null> = { ...params, ...overrides };
   const out = new URLSearchParams();
-  for (const key of ["q", "exact", "category", "location", "minPrice", "maxPrice", "minExperience", "sort", "pageSize", "page"] as const) {
+  for (const key of ["q", "exact", "category", "location", "district", "upazila", "minPrice", "maxPrice", "minExperience", "sort", "pageSize", "page"] as const) {
     const value = merged[key];
     if (value === undefined || value === null || value === "" || value === false) continue;
+    // An area only makes sense inside its parent: no district without a division, no upazila without a district.
+    if (key === "district" && !merged.location) continue;
+    if (key === "upazila" && (!merged.location || !merged.district)) continue;
     if (key === "exact") {
       if (merged.q) out.set("exact", "1");
       continue;
@@ -132,7 +145,11 @@ export function activeFilters(
   if (opts.includeCategory && params.category) {
     chips.push({ key: "category", label: categoryName(params.category) ?? params.category });
   }
-  if (params.location) chips.push({ key: "location", label: params.location });
+  if (params.location) {
+    // One chip for the place; removing it removes the district and upazila too (toQueryString).
+    const code = areaCodeFor(params.location, params.district, params.upazila);
+    chips.push({ key: "location", label: (code && code.includes("/") && areaLabel(code)) || params.location });
+  }
   if (params.minPrice !== undefined) chips.push({ key: "minPrice", label: `From ৳${params.minPrice.toLocaleString("en-BD")}` });
   if (params.maxPrice !== undefined) chips.push({ key: "maxPrice", label: `Up to ৳${params.maxPrice.toLocaleString("en-BD")}` });
   if (params.minExperience !== undefined) chips.push({ key: "minExperience", label: `${params.minExperience}+ years` });

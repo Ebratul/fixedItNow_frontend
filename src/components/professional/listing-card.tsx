@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Star } from "lucide-react";
+import { ArrowRight, BadgeCheck, FlaskConical, Star } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
+import { areaShortLabel } from "@/lib/bd-locations";
 import { CategoryIcon } from "@/lib/category-icons";
 import type { WorkerCardData } from "@/lib/discovery-types";
 import { FavoriteButton } from "./favorite-button";
@@ -21,6 +22,8 @@ export function ListingCard({ pro, headingLevel = 3 }: { pro: WorkerCardData; he
   const main = pro.primaryCategory ?? pro.categories[0];
   const services = pro.categories.map((c) => c.name);
   const href = `/workers/${pro.slug}`;
+  // Exact areas when the professional chose them; the divisions otherwise.
+  const areas = pro.areas?.length ? pro.areas.map(areaShortLabel) : pro.serviceAreas;
 
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-canvas shadow-card transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-brand-200 hover:shadow-lift">
@@ -37,11 +40,19 @@ export function ListingCard({ pro, headingLevel = 3 }: { pro: WorkerCardData; he
           name={pro.displayName}
           className="relative size-20 bg-gradient-to-br from-brand-600 to-brand-800 text-xl text-white shadow-lift ring-4 ring-white transition-transform duration-300 group-hover:scale-105"
         />
-        {pro.verification === "VERIFIED" && (
-          <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-brand-700 px-2.5 py-1 text-[0.6875rem] font-bold tracking-wide text-white shadow-card">
-            <BadgeCheck className="size-3.5" aria-hidden />
-            Verified
+        {pro.isSample ? (
+          // A sample listing is never presented as a verified professional.
+          <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-accent-100 px-2.5 py-1 text-[0.6875rem] font-bold tracking-wide text-accent-800 shadow-card ring-1 ring-accent-200">
+            <FlaskConical className="size-3.5" aria-hidden />
+            Sample profile
           </span>
+        ) : (
+          pro.verification === "VERIFIED" && (
+            <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-brand-700 px-2.5 py-1 text-[0.6875rem] font-bold tracking-wide text-white shadow-card">
+              <BadgeCheck className="size-3.5" aria-hidden />
+              Verified
+            </span>
+          )
         )}
         {main && (
           <span className="absolute bottom-3 left-3 inline-flex max-w-[70%] items-center gap-1.5 truncate rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-brand-800 shadow-card ring-1 ring-brand-100">
@@ -72,7 +83,12 @@ export function ListingCard({ pro, headingLevel = 3 }: { pro: WorkerCardData; he
               {pro.experienceYears} {pro.experienceYears === 1 ? "year" : "years"} of experience
             </Fact>
           )}
-          {pro.serviceAreas.length > 0 && <Fact>Serves {pro.serviceAreas.join(", ")}</Fact>}
+          {areas.length > 0 && (
+            <Fact>
+              Serves {areas.slice(0, 3).join(", ")}
+              {areas.length > 3 && ` +${areas.length - 3} more`}
+            </Fact>
+          )}
           <Fact>
             {pro.rating !== null && pro.reviewCount > 0 ? (
               <span className="inline-flex items-center gap-1">

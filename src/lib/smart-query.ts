@@ -1,3 +1,4 @@
+import { areaInfo, placeIndex } from "./bd-locations";
 import { DIVISIONS, type Division } from "./locations";
 
 /**
@@ -16,6 +17,8 @@ import { DIVISIONS, type Division } from "./locations";
 export type SmartQuery = {
   category?: string;
   location?: Division;
+  /** The exact area when it is more precise than a division: "dhaka/gazipur", "dhaka/dhaka/mirpur-model". */
+  area?: string;
   maxPrice?: number;
   minExperience?: number;
   /** Text still worth matching against names and headlines, or undefined when nothing meaningful is left. */
@@ -68,39 +71,6 @@ export const CATEGORY_WORDS: Record<string, readonly string[]> = {
   ],
 };
 
-/** Division names, districts and well-known areas, all mapped to their division. */
-export const PLACE_WORDS: Record<Division, readonly string[]> = {
-  Dhaka: [
-    "dhaka", "dacca", "ঢাকা", "gazipur", "narayanganj", "narsingdi", "manikganj", "munshiganj", "tangail",
-    "kishoreganj", "faridpur", "gopalganj", "madaripur", "rajbari", "shariatpur", "savar", "keraniganj", "tongi",
-    "mirpur", "uttara", "dhanmondi", "gulshan", "banani", "baridhara", "bashundhara", "mohammadpur", "motijheel",
-    "badda", "rampura", "khilgaon", "malibagh", "mohakhali", "farmgate", "tejgaon", "shyamoli", "jatrabari", "wari",
-    "lalbagh", "old dhaka", "puran dhaka", "banasree", "aftabnagar", "mugda", "basabo", "kafrul", "pallabi",
-    "গাজীপুর", "নারায়ণগঞ্জ", "মিরপুর", "উত্তরা", "ধানমন্ডি", "গুলশান",
-  ],
-  Chattogram: [
-    "chattogram", "chittagong", "chottogram", "ctg", "চট্টগ্রাম", "চট্রগ্রাম", "cox's bazar", "coxs bazar",
-    "cox bazar", "cumilla", "comilla", "feni", "noakhali", "lakshmipur", "laxmipur", "chandpur", "brahmanbaria",
-    "rangamati", "khagrachari", "bandarban", "agrabad", "halishahar", "nasirabad", "panchlaish", "khulshi",
-    "কুমিল্লা", "কক্সবাজার", "ফেনী", "নোয়াখালী",
-  ],
-  Rajshahi: [
-    "rajshahi", "রাজশাহী", "bogura", "bogra", "pabna", "sirajganj", "natore", "naogaon", "chapainawabganj",
-    "chapai nawabganj", "joypurhat", "বগুড়া", "পাবনা",
-  ],
-  Khulna: [
-    "khulna", "খুলনা", "jashore", "jessore", "satkhira", "bagerhat", "kushtia", "jhenaidah", "magura", "narail",
-    "chuadanga", "meherpur", "যশোর", "কুষ্টিয়া",
-  ],
-  Barishal: ["barishal", "barisal", "বরিশাল", "bhola", "patuakhali", "pirojpur", "jhalokati", "jhalakathi", "barguna"],
-  Sylhet: ["sylhet", "sileti", "সিলেট", "moulvibazar", "maulvibazar", "habiganj", "sunamganj", "sreemangal", "srimangal"],
-  Rangpur: [
-    "rangpur", "রংপুর", "dinajpur", "kurigram", "gaibandha", "nilphamari", "lalmonirhat", "thakurgaon", "panchagarh",
-    "saidpur", "দিনাজপুর",
-  ],
-  Mymensingh: ["mymensingh", "mymensing", "ময়মনসিংহ", "jamalpur", "sherpur", "netrokona", "netrakona"],
-};
-
 /** Words that carry no search meaning once the filters are taken out (English, Banglish). */
 const FILLER = new Set(
   (
@@ -111,7 +81,7 @@ const FILLER = new Set(
     "lage chai chaai dorkar proyojon jonno er e te ke r o ar lok manush mistri mistry bhai vai apu ekjon ekta " +
     "bhalo valo bhai valo vai koto kemon kothay kaj korbe dekhan den dao debe hobe ami amar amader amra amake " +
     "budget under below within max maximum upto up than less tk taka bdt years year yrs yr experience experienced " +
-    "bochor bochorer bosor moddhe er-moddhe takar"
+    "bochor bochorer bosor moddhe er-moddhe takar district division upazila thana zila jela bibhag city area elaka"
   ).split(/\s+/),
 );
 
@@ -194,10 +164,10 @@ export function parseSmartQuery(raw: string, availableSlugs: ReadonlySet<string>
   const category = categoryHits.length === 1 ? categoryHits[0]! : undefined;
   if (category) removed.push([category.index, category.index + category.length]);
 
-  // Place: exactly one division recognised (a district or area counts for its division).
-  const placeHits = matchAll(text, PLACE_WORDS);
-  const place = placeHits.length === 1 ? placeHits[0]! : undefined;
-  if (place) removed.push([place.index, place.index + place.length]);
+  // Place: the most precise area consistent with every place word (division, district, upazila or city thana).
+  const place = findPlace(text);
+  if (place) removed.push(...place.spans);
+  const placeInfo = areaInfo(place?.code);
 
   const budget = findBudget(text);
   if (budget) removed.push(budget.span);
@@ -219,7 +189,8 @@ export function parseSmartQuery(raw: string, availableSlugs: ReadonlySet<string>
 
   const result: SmartQuery = {
     ...(category && { category: category.key }),
-    ...(place && { location: place.key }),
+    ...(placeInfo && { location: placeInfo.division }),
+    ...(placeInfo && placeInfo.level !== "division" && { area: placeInfo.code }),
     ...(budget && { maxPrice: budget.value }),
     ...(minExperience !== undefined && { minExperience }),
     understood: Boolean(category || place || budget || minExperience !== undefined),
@@ -227,6 +198,50 @@ export function parseSmartQuery(raw: string, availableSlugs: ReadonlySet<string>
   // With a recognised service the leftover is almost always filler ("thik korar lok"); keep it only without one.
   if (!category && leftover) result.q = leftover;
   return result;
+}
+
+/** Is `a` the same area as `b`, or inside it, or around it? */
+const related = (a: string, b: string) => a === b || a.startsWith(`${b}/`) || b.startsWith(`${a}/`);
+
+/**
+ * Every place name in the text, then the deepest area consistent with all of them: "mirpur dhaka" is Mirpur Model;
+ * "nawabganj dhaka" is the Nawabganj in Dhaka district. A name that is both a division and a district ("Dhaka",
+ * "Chattogram") alone means the division. Names that stay ambiguous ("Kaliganj", in four districts) are not guessed.
+ */
+function findPlace(text: string): { code: string; spans: [number, number][] } | undefined {
+  type Hit = { codes: string[]; index: number; length: number };
+  const hits: Hit[] = [];
+  for (const [name, codes] of placeIndex()) {
+    const found = findWord(text, name);
+    if (found) hits.push({ codes, ...found });
+  }
+  // A name inside a longer matched name ("uttara" in "uttara east") does not count on its own.
+  const kept = hits.filter(
+    (h) => !hits.some((o) => o !== h && o.length > h.length && o.index <= h.index && o.index + o.length >= h.index + h.length),
+  );
+  if (kept.length === 0) return undefined;
+
+  // One name that is a chain of areas (division "dhaka" and district "dhaka/dhaka"): the broadest.
+  const groups = kept.map((h) => {
+    const chain = h.codes.every((c) => h.codes.every((d) => related(c, d)));
+    return chain ? [h.codes.reduce((a, b) => (a.length <= b.length ? a : b))] : h.codes;
+  });
+  const candidates = [...new Set(groups.flat())].filter((code) => groups.every((g) => g.some((c) => related(code, c))));
+  if (candidates.length === 0) return undefined;
+  const depth = (c: string) => c.split("/").length;
+  const deepest = Math.max(...candidates.map(depth));
+  const best = candidates.filter((c) => depth(c) === deepest);
+  const spans = kept.map((h) => [h.index, h.index + h.length] as [number, number]);
+  if (best.length === 1) return { code: best[0]!, spans };
+  // Still ambiguous: the area they all share, if any.
+  const shared = best.reduce((acc, c) => {
+    const a = acc.split("/");
+    const b = c.split("/");
+    let i = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    return a.slice(0, i).join("/");
+  });
+  return shared ? { code: shared, spans } : undefined;
 }
 
 export { DIVISIONS };

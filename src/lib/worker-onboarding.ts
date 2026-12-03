@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DIVISIONS } from "./locations";
+import { areaInfo } from "./bd-locations";
 import type { WorkerProfile } from "./use-api";
 
 export const LANGUAGES = ["Bangla", "English", "Hindi", "Urdu"] as const;
@@ -33,7 +33,8 @@ export type WorkerDraft = {
   services: ServiceDraft[];
   experienceYears: string;
   bio: string;
-  serviceAreas: string[];
+  /** Exact areas (lib/bd-locations.ts codes): a division, a district or an upazila / city thana. */
+  serviceAreaCodes: string[];
 };
 
 export function draftFromProfile(profile: WorkerProfile | undefined, fallbackName: string): WorkerDraft {
@@ -49,7 +50,10 @@ export function draftFromProfile(profile: WorkerProfile | undefined, fallbackNam
     })),
     experienceYears: profile?.experienceYears?.toString() ?? "",
     bio: profile?.bio ?? "",
-    serviceAreas: profile?.serviceAreas ?? [],
+    // Chosen areas are the stored keys without "~"; older profiles have only divisions.
+    serviceAreaCodes: profile?.serviceAreaKeys?.some((k) => !k.startsWith("~"))
+      ? profile.serviceAreaKeys.filter((k) => !k.startsWith("~"))
+      : (profile?.serviceAreas ?? []).map((d) => d.toLowerCase()),
   };
 }
 
@@ -96,7 +100,10 @@ const experience = z.object({
 });
 
 const areas = z.object({
-  serviceAreas: z.array(z.enum(DIVISIONS)).min(1, "Choose at least one service area"),
+  serviceAreaCodes: z
+    .array(z.string().refine((c) => areaInfo(c) !== undefined, "Unknown area"))
+    .min(1, "Add at least one area you serve")
+    .max(30, "Add at most 30 areas"),
 });
 
 export const STEP_SCHEMAS = [basics, services, experience, areas] as const;
@@ -143,7 +150,7 @@ export function payloadForStep(step: number, draft: WorkerDraft, nextStep: numbe
         onboardingStep,
       };
     default:
-      return { serviceAreas: draft.serviceAreas, onboardingStep };
+      return { serviceAreaCodes: draft.serviceAreaCodes, onboardingStep };
   }
 }
 

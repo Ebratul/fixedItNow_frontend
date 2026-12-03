@@ -20,10 +20,10 @@ describe("quickSearch (chat widget without the AI service)", () => {
 
     const url = new URL(api.mock.calls[0]![0] as string, "http://x");
     expect(url.pathname).toBe("/workers");
-    expect(Object.fromEntries(url.searchParams)).toEqual({ category: "ac-repair", location: "Dhaka", maxPrice: "2000", sort: "price_asc", pageSize: "3" });
-    expect(r.reply).toBe("I found 26 AC Repair & Servicing professionals in Dhaka. Here are the top 3:");
-    expect(r.href).toBe("/workers?category=ac-repair&location=Dhaka&maxPrice=2000");
-    expect(r.understood).toEqual(["AC Repair & Servicing", "Dhaka", "Up to ৳2,000"]);
+    expect(Object.fromEntries(url.searchParams)).toEqual({ category: "ac-repair", location: "Dhaka", area: "dhaka/dhaka/mirpur-model", maxPrice: "2000", sort: "price_asc", pageSize: "3" });
+    expect(r.reply).toBe("I found 26 AC Repair & Servicing professionals in Mirpur Model, Dhaka. Here are the top 3:");
+    expect(r.href).toBe("/workers?category=ac-repair&location=Dhaka&district=dhaka&upazila=mirpur-model&maxPrice=2000");
+    expect(r.understood).toEqual(["AC Repair & Servicing", "Mirpur Model, Dhaka", "Up to ৳2,000"]);
     expect(r).toMatchObject({ total: 26, category: "ac-repair", location: "Dhaka", needsService: false });
   });
 

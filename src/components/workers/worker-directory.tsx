@@ -7,6 +7,7 @@ import { Button, LinkButton } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Pagination } from "@/components/ui/pagination";
+import { areaCodeFor, areaLabel, districtNode, divisionNode, paramsForArea } from "@/lib/bd-locations";
 import { getCategories, searchWorkers } from "@/lib/discovery";
 import type { CategorySummary, WorkerSearchResult } from "@/lib/discovery-types";
 import {
@@ -65,15 +66,25 @@ export async function WorkerDirectory({
     const smart = parseSmartQuery(effective.q, categories.map((c) => c.slug));
     if (smart.understood) {
       understoodFrom = effective.q;
+      // A place from the text is used only when the link does not already choose one.
+      const place = !effective.location && smart.area ? paramsForArea(smart.area) : undefined;
       effective = {
         ...effective,
         q: smart.q,
         category: effective.category ?? smart.category,
         location: effective.location ?? smart.location,
+        district: effective.location ? effective.district : place?.district,
+        upazila: effective.location ? effective.upazila : place?.upazila,
         maxPrice: effective.maxPrice ?? smart.maxPrice,
         minExperience: effective.minExperience ?? smart.minExperience,
       };
     }
+  }
+  // Keep only a consistent place (a district inside the division, an upazila inside the district).
+  {
+    const code = areaCodeFor(effective.location, effective.district, effective.upazila);
+    const [, district, upazila] = code?.split("/") ?? [];
+    effective = { ...effective, district, upazila };
   }
 
   let result: WorkerSearchResult | undefined;
@@ -142,6 +153,7 @@ export async function WorkerDirectory({
                   value={effective.location ?? ""}
                   options={[{ value: "", label: "All of Bangladesh" }, ...DIVISIONS.map((d) => ({ value: d, label: d }))]}
                 />
+                {effective.location && <AreaSelects params={effective} />}
               </FilterSection>
 
               <FilterSection title="Experience">
@@ -174,7 +186,7 @@ export async function WorkerDirectory({
           <div className="rounded-card border border-line bg-canvas p-4 shadow-card sm:p-5">
             <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
               <div className="min-w-0">
-                <Heading className="truncate text-xl font-extrabold text-ink">{title}</Heading>
+                <Heading className="text-xl font-extrabold text-balance text-ink">{title}</Heading>
                 <p className="mt-0.5 text-sm text-ink-muted" aria-live="polite">
                   {result
                     ? `${result.total.toLocaleString("en-BD")} ${result.total === 1 ? "professional" : "professionals"}` +
@@ -312,11 +324,67 @@ export async function WorkerDirectory({
 
 function titleFor(params: DirectoryParams, nameOf: (slug: string) => string | undefined, fixed: boolean): string {
   const service = !fixed && params.category ? nameOf(params.category) : undefined;
-  const where = params.location ? ` in ${params.location}` : "";
+  const area = areaCodeFor(params.location, params.district, params.upazila);
+  const place = area?.includes("/") ? areaLabel(area) : params.location;
+  const where = place ? ` in ${place}` : "";
   if (service) return `${service}${where}`;
   if (fixed) return `Professionals${where}`;
   if (params.q) return `Results for “${params.q}”${where}`;
-  return params.location ? `Professionals in ${params.location}` : "All professionals";
+  return place ? `Professionals in ${place}` : "All professionals";
+}
+
+const selectClass =
+  "min-h-10 w-full rounded-control border border-line-strong bg-canvas px-3 text-sm font-medium text-ink shadow-card focus-visible:border-brand-500";
+
+/**
+ * District, then upazila / city thana, inside the chosen division. Changing one submits the form; choosing another
+ * division clears both (directory-client.tsx), so the place is always consistent.
+ */
+function AreaSelects({ params }: { params: DirectoryParams }) {
+  const division = divisionNode(params.location!);
+  const district = districtNode(params.location!, params.district);
+  if (!division) return null;
+  const thanas = district?.upazilas.filter((u) => u.kind === "thana") ?? [];
+  const upazilas = district?.upazilas.filter((u) => u.kind === "upazila") ?? [];
+  return (
+    <div className="mt-4 space-y-3 border-t border-line pt-4">
+      <label className="block">
+        <span className="mb-1.5 block text-xs font-bold tracking-wide text-ink-subtle uppercase">District</span>
+        <select name="district" defaultValue={district?.slug ?? ""} className={selectClass}>
+          <option value="">All of {division.name} division</option>
+          {division.districts.map((d) => (
+            <option key={d.slug} value={d.slug}>
+              {d.name} ({d.bn})
+            </option>
+          ))}
+        </select>
+      </label>
+      {district && (
+        <label className="block">
+          <span className="mb-1.5 block text-xs font-bold tracking-wide text-ink-subtle uppercase">Upazila / thana</span>
+          <select name="upazila" defaultValue={params.upazila ?? ""} className={selectClass}>
+            <option value="">All of {district.name}</option>
+            {thanas.length > 0 && (
+              <optgroup label="City thanas">
+                {thanas.map((u) => (
+                  <option key={u.slug} value={u.slug}>
+                    {u.name} ({u.bn})
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            <optgroup label="Upazilas">
+              {upazilas.map((u) => (
+                <option key={u.slug} value={u.slug}>
+                  {u.name} ({u.bn})
+                </option>
+              ))}
+            </optgroup>
+          </select>
+        </label>
+      )}
+    </div>
+  );
 }
 
 /** One collapsible sidebar card (open by default). */

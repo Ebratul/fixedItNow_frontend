@@ -27,6 +27,8 @@ const base: WorkerCardData = {
     { slug: "painting", name: "Painting" },
   ],
   serviceAreas: ["Dhaka", "Sylhet"],
+  areas: [],
+  isSample: false,
   experienceYears: 8,
   startingPriceBdt: 500,
   verification: "VERIFIED",

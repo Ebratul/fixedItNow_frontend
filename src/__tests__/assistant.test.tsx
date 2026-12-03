@@ -34,7 +34,7 @@ import { AssistantView } from "@/components/assistant/assistant-view";
 import { assistantErrorMessage, directorySearchHref, intentChips, withoutField } from "@/lib/assistant";
 
 const worker = (id: string, name: string) => ({
-  id, slug: `s-${id}`, displayName: name, headline: null, primaryCategory: null, categories: [], serviceAreas: ["Sylhet"],
+  id, slug: `s-${id}`, displayName: name, headline: null, primaryCategory: null, categories: [], serviceAreas: ["Sylhet"], areas: [], isSample: false,
   experienceYears: 5, startingPriceBdt: 700, verification: "VERIFIED" as const, rating: null, reviewCount: 0, publishedAt: "2026-10-01T00:00:00Z",
 });
 const reply = (over: Partial<AssistantResponse> = {}): AssistantResponse => ({

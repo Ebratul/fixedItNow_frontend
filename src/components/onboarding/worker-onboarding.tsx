@@ -1,5 +1,7 @@
 "use client";
 
+import { AreaPicker } from "./area-picker";
+import { areaLabel } from "@/lib/bd-locations";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Send } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -17,7 +19,6 @@ import { TextArea } from "@/components/ui/text-area";
 import { TextInput } from "@/components/ui/text-input";
 import { api, ApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
-import { DIVISIONS } from "@/lib/locations";
 import { useApi, type Me, type WorkerProfile } from "@/lib/use-api";
 import {
   draftFromProfile,
@@ -311,13 +312,10 @@ function Wizard({
           )}
           {step === 3 && <ExperienceStep draft={draft} errors={errors} update={update} disabled={pending} />}
           {step === 4 && (
-            <CheckboxGroup
-              legend="Which divisions do you serve?"
-              name="serviceAreas"
-              options={DIVISIONS.map((d) => ({ value: d, label: d }))}
-              value={draft.serviceAreas}
-              onChange={(serviceAreas) => update({ serviceAreas })}
-              error={errors.serviceAreas}
+            <AreaPicker
+              value={draft.serviceAreaCodes}
+              onChange={(serviceAreaCodes) => update({ serviceAreaCodes })}
+              error={errors.serviceAreaCodes}
               disabled={pending}
             />
           )}
@@ -539,7 +537,7 @@ function ReviewStep({ draft, categories }: { draft: WorkerDraft; categories: Cat
         <dt className="font-semibold text-ink-muted">About</dt>
         <dd className="whitespace-pre-line">{draft.bio}</dd>
         <dt className="font-semibold text-ink-muted">Service areas</dt>
-        <dd>{draft.serviceAreas.join(", ") || "—"}</dd>
+        <dd>{draft.serviceAreaCodes.map((c) => areaLabel(c) ?? c).join(", ") || "—"}</dd>
       </dl>
       <Alert tone="info" title="What happens next">
         Submitting sends your profile to a reviewer. It is not approved or listed automatically, and

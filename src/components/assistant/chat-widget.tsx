@@ -460,7 +460,9 @@ function Results({ workers, total, href, category, location }: { workers: Worker
  */
 function MiniCard({ pro, category, location }: { pro: WorkerCardData; category?: string; location?: string }) {
   const main = pro.categories.find((c) => c.slug === category) ?? pro.primaryCategory ?? pro.categories[0];
-  const areas = location && pro.serviceAreas.includes(location) ? [location, ...pro.serviceAreas.filter((a) => a !== location)] : pro.serviceAreas;
+  // Exact areas when chosen (searched division first), else the divisions.
+  const names = pro.areas?.length ? pro.areas.map((a) => a.name) : pro.serviceAreas;
+  const areas = location && names.includes(location) ? [location, ...names.filter((a) => a !== location)] : names;
   return (
     <Link
       href={`/workers/${pro.slug}`}
@@ -468,7 +470,10 @@ function MiniCard({ pro, category, location }: { pro: WorkerCardData; category?:
     >
       <Avatar name={pro.displayName} className="size-11 bg-gradient-to-br from-brand-600 to-brand-800 text-xs text-white" />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-bold text-ink">{pro.displayName}</span>
+        <span className="flex items-center gap-1.5 text-sm font-bold text-ink">
+          <span className="truncate">{pro.displayName}</span>
+          {pro.isSample && <span className="shrink-0 rounded-full bg-accent-100 px-1.5 py-px text-[0.625rem] font-bold text-accent-800">Sample</span>}
+        </span>
         <span className="block truncate text-xs text-ink-muted">
           {main?.name}
           {pro.experienceYears !== null && ` · ${pro.experienceYears} yrs`}

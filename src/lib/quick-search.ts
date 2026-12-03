@@ -1,6 +1,7 @@
 import { api } from "./api";
 import type { WorkerCardData, WorkerSearchResult } from "./discovery-types";
 import { formatBdt } from "./format";
+import { areaLabel, paramsForArea } from "./bd-locations";
 import { parseSmartQuery, type SmartQuery } from "./smart-query";
 
 export type QuickSearchResult = {
@@ -35,20 +36,25 @@ export async function quickSearch(
   const params = toParams(smart);
   const qs = params.toString();
   const href = `/workers${qs ? `?${qs}` : ""}`;
-  params.delete("exact"); // a page-only flag; the API does not take it
+  // Page-only params; the API takes the place as one exact area code.
+  params.delete("exact");
+  params.delete("district");
+  params.delete("upazila");
+  if (smart.area) params.set("area", smart.area);
   params.set("sort", smart.maxPrice !== undefined ? "price_asc" : "experience");
   params.set("pageSize", String(shown));
   const result = await api<WorkerSearchResult>(`/workers?${params.toString()}`);
 
+  const place = smart.area ? areaLabel(smart.area) : smart.location;
   const understood = [
     nameOf(smart.category),
-    smart.location,
+    place,
     smart.maxPrice !== undefined ? `Up to ${formatBdt(smart.maxPrice)}` : undefined,
     smart.minExperience !== undefined ? `${smart.minExperience}+ years` : undefined,
   ].filter((x): x is string => Boolean(x));
 
   const service = nameOf(smart.category);
-  const where = smart.location ? ` in ${smart.location}` : "";
+  const where = place ? ` in ${place}` : "";
   let reply: string;
   if (result.total === 0) {
     const what = service ? `${service} professionals` : smart.q ? `professionals matching “${smart.q}”` : "professionals";
@@ -79,6 +85,9 @@ function toParams(smart: SmartQuery): URLSearchParams {
   if (smart.q) params.set("q", smart.q);
   if (smart.category) params.set("category", smart.category);
   if (smart.location) params.set("location", smart.location);
+  const place = smart.area ? paramsForArea(smart.area) : undefined;
+  if (place?.district) params.set("district", place.district);
+  if (place?.upazila) params.set("upazila", place.upazila);
   if (smart.maxPrice !== undefined) params.set("maxPrice", String(smart.maxPrice));
   if (smart.minExperience !== undefined) params.set("minExperience", String(smart.minExperience));
   // The results page must not re-interpret the leftover words: they were already searched as typed.

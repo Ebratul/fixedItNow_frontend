@@ -1,4 +1,4 @@
-import { BadgeCheck, CalendarClock, Clock, Languages, MapPin, ShieldCheck } from "lucide-react";
+import { BadgeCheck, CalendarClock, Clock, FlaskConical, Languages, MapPin, ShieldCheck } from "lucide-react";
 import { FavoriteButton } from "@/components/professional/favorite-button";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -6,6 +6,7 @@ import { Button, LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Price } from "@/components/ui/price";
 import { ReviewsSection } from "@/components/reviews/reviews-section";
+import { Alert } from "@/components/ui/alert";
 import type { WorkerProfileData } from "@/lib/discovery-types";
 
 const PRICING_LABELS = { FIXED: "Fixed price", HOURLY: "Per hour", QUOTE: "Quote after inspection" } as const;
@@ -18,6 +19,11 @@ export function WorkerProfileView({ worker, acceptingBookings = false }: { worke
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
       <div className="space-y-8">
+        {worker.isSample && (
+          <Alert tone="warning" title="This is a sample profile">
+            It shows how a professional&apos;s profile looks on FixedItNow. It is not a real professional and cannot be booked.
+          </Alert>
+        )}
         <Card className="p-6">
           <div className="flex items-start gap-5">
             <Avatar name={worker.displayName} className="size-20 text-xl" />
@@ -25,10 +31,16 @@ export function WorkerProfileView({ worker, acceptingBookings = false }: { worke
               <h1 className="text-h1 font-extrabold break-words text-brand-950">{worker.displayName}</h1>
               {worker.headline && <p className="mt-1 text-lg text-ink-muted">{worker.headline}</p>}
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                {worker.verification === "VERIFIED" && (
-                  <Badge tone="success">
-                    <BadgeCheck className="size-3.5" aria-hidden /> Profile reviewed
+                {worker.isSample ? (
+                  <Badge tone="warning">
+                    <FlaskConical className="size-3.5" aria-hidden /> Sample profile
                   </Badge>
+                ) : (
+                  worker.verification === "VERIFIED" && (
+                    <Badge tone="success">
+                      <BadgeCheck className="size-3.5" aria-hidden /> Profile reviewed
+                    </Badge>
+                  )
                 )}
                 {worker.categories.map((c) => (
                   <Badge key={c.slug} tone="brand">{c.name}</Badge>
@@ -39,7 +51,12 @@ export function WorkerProfileView({ worker, acceptingBookings = false }: { worke
           <dl className="mt-6 grid gap-4 border-t border-line pt-5 text-sm sm:grid-cols-3">
             <div>
               <dt className="flex items-center gap-1.5 text-ink-subtle"><MapPin className="size-4" aria-hidden /> Service areas</dt>
-              <dd className="mt-1 font-semibold">{worker.serviceAreas.join(", ") || "—"}</dd>
+              <dd className="mt-1 font-semibold">
+                {(worker.areas?.length
+                  ? worker.areas.map((a) => (a.level === "upazila" ? a.name : `${a.name} ${a.level}`))
+                  : worker.serviceAreas
+                ).join(", ") || "—"}
+              </dd>
             </div>
             <div>
               <dt className="flex items-center gap-1.5 text-ink-subtle"><Clock className="size-4" aria-hidden /> Experience</dt>
@@ -111,7 +128,9 @@ export function WorkerProfileView({ worker, acceptingBookings = false }: { worke
                   <CalendarClock className="size-5" aria-hidden /> Not taking requests yet
                 </Button>
                 <p id="booking-note" className="text-sm text-ink-subtle">
-                  This professional has not published working hours yet, so booking requests are closed. You can save them for later.
+                  {worker.isSample
+                    ? "Sample profiles cannot be booked. Browse the listed professionals to make a real request."
+                    : "This professional has not published working hours yet, so booking requests are closed. You can save them for later."}
                 </p>
               </>
             )}
